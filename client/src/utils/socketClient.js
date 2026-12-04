@@ -25,8 +25,13 @@ export function getOrCreateUserId() {
 }
 
 export function getStoredUsername() {
-  if (typeof window === 'undefined') return 'Vikas';
-  return localStorage.getItem('musictogether_user') || 'Vikas';
+  if (typeof window === 'undefined') return 'Guest';
+  let name = localStorage.getItem('musictogether_user');
+  if (!name) {
+    name = `Guest ${Math.floor(1000 + Math.random() * 9000)}`;
+    localStorage.setItem('musictogether_user', name);
+  }
+  return name;
 }
 
 // Pre-fetch identity before establishing socket connection

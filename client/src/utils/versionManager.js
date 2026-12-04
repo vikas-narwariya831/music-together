@@ -1,7 +1,6 @@
 /**
  * VersionManager Utility
- * Automatically detects when a new frontend build is deployed and purges all stale
- * localStorage data across all users' browsers to guarantee a fresh, bug-free state.
+ * Clears stale cache keys after a new deploy without touching the user's saved data.
  */
 
 // Injected by Vite at build time via define in vite.config.js
@@ -13,17 +12,14 @@ export function checkAndPurgeStaleStorage() {
   if (typeof window === 'undefined') return;
 
   try {
-    const savedVersion = localStorage.getItem('musictogether_build_version');
+    if (localStorage.getItem('musictogether_build_version') === CURRENT_BUILD_VERSION) return;
 
-    if (savedVersion !== CURRENT_BUILD_VERSION) {
-      console.log(`🧹 [VersionManager] New frontend build detected (${CURRENT_BUILD_VERSION})! Purging old localStorage...`);
-      
-      // Clear entire local storage cache for all users
-      localStorage.clear();
+    // Everything the app saves for the user is prefixed `musictogether_` and is kept
+    Object.keys(localStorage)
+      .filter((key) => !key.startsWith('musictogether_'))
+      .forEach((key) => localStorage.removeItem(key));
 
-      // Store the new build version key
-      localStorage.setItem('musictogether_build_version', CURRENT_BUILD_VERSION);
-    }
+    localStorage.setItem('musictogether_build_version', CURRENT_BUILD_VERSION);
   } catch (err) {
     console.warn('[VersionManager] LocalStorage error:', err);
   }

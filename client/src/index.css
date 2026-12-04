@@ -1,59 +1,270 @@
 @import "tailwindcss";
 
+/* Theme tokens. Dark is default; light overrides on <html data-theme="light"> */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0c0d;
+  --surface: #141416;
+  --raised: #1d1d20;
+  --hover: #26262a;
+  --line: #2a2a2f;
+  --text: #f4f3f1;
+  --muted: #9b9aa1;
+  --accent: #ff6b3d;
+  --accent-ink: #1a0a04;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f2ee;
+  --surface: #ffffff;
+  --raised: #f1efea;
+  --hover: #e8e5df;
+  --line: #e2dfd8;
+  --text: #17161a;
+  --muted: #66646c;
+  --accent: #d9461a;
+  --accent-ink: #ffffff;
+}
+
+/* Registered so the whole theme glides from one song colour to the next */
+@property --song {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff6b3d;
+}
+:root {
+  transition: --song 0.9s ease;
+}
+
+.song-panel {
+  --panel-tint: var(--accent);
+  background-image: linear-gradient(170deg, color-mix(in oklab, var(--panel-tint) 26%, transparent), color-mix(in oklab, var(--panel-tint) 7%, transparent) 60%, color-mix(in oklab, var(--panel-tint) 16%, transparent));
+}
+:root[data-song] .song-panel {
+  --panel-tint: var(--song);
+}
+.song-nav {
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+}
+
+/* Song theme: --song is set from the current artwork */
+:root[data-song] {
+  --accent: color-mix(in oklab, var(--song), white 22%);
+  --accent-ink: #0c0c0d;
+  --bg: color-mix(in oklab, #0c0c0d, var(--song) 7%);
+  --surface: color-mix(in oklab, #141416, var(--song) 9%);
+  --raised: color-mix(in oklab, #1d1d20, var(--song) 11%);
+  --hover: color-mix(in oklab, #26262a, var(--song) 14%);
+  --line: color-mix(in oklab, #2a2a2f, var(--song) 16%);
+}
+:root[data-song] [data-theme="dark"] {
+  --accent: color-mix(in oklab, var(--song), white 22%);
+  --accent-ink: #0c0c0d;
+}
+:root[data-song][data-theme="light"] {
+  --accent: color-mix(in oklab, var(--song), black 32%);
+  --accent-ink: #ffffff;
+  --bg: color-mix(in oklab, #f4f2ee, var(--song) 9%);
+  --surface: color-mix(in oklab, #ffffff, var(--song) 5%);
+  --raised: color-mix(in oklab, #f1efea, var(--song) 11%);
+  --hover: color-mix(in oklab, #e8e5df, var(--song) 15%);
+  --line: color-mix(in oklab, #e2dfd8, var(--song) 15%);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-sans: "Figtree", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-  
-  html, body {
+  html, body, #root {
     height: 100%;
-    width: 100%;
     overflow: hidden;
-    background-color: #09090b;
-    color: #fafafa;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: default; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hover) transparent;
   }
 }
 
-/* Custom modern scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+@layer components {
+  .field {
+    width: 100%;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: var(--text);
+    outline: none;
+  }
+  .field:focus { border-color: var(--accent); }
+  .field::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1.125rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s, transform 0.1s, filter 0.15s;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.5; transform: none; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-soft { background: var(--raised); color: var(--text); }
+  .btn-soft:hover:not(:disabled) { background: var(--hover); }
 }
 
-/* Range input styling */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
-input[type="range"]::-webkit-slider-thumb {
+/* Seek and volume sliders. --fill is the filled percentage */
+.slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 12px;
-  width: 12px;
-  border-radius: 50%;
-  background: #ffffff;
+  width: 100%;
+  height: 16px;
+  background: transparent;
   cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  transition: transform 0.15s ease;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(to right, var(--text) var(--fill, 0%), var(--hover) var(--fill, 0%));
+}
+.slider::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--hover);
+}
+.slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--text);
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+.slider:hover::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--hover) var(--fill, 0%));
+}
+.slider:hover::-webkit-slider-thumb,
+.slider:focus-visible::-webkit-slider-thumb { opacity: 1; }
+@media (pointer: coarse) {
+  .slider::-webkit-slider-thumb { opacity: 1; }
 }
 
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.25);
+/* Now-playing bars */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq i { width: 3px; height: 100%; background: var(--accent); transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -0.5s; }
+.eq i:nth-child(3) { animation-delay: -0.2s; }
+.eq.paused i { animation-play-state: paused; }
+
+@keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  30% { opacity: 1; transform: scale(1.2); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  15% { opacity: 1; transform: translateY(-30px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-260px) scale(1); }
+}
+
+.visual-name { opacity: 0; animation: visual-name 2.6s ease both; }
+@keyframes visual-name { 0% { opacity: 0; translate: 0 6px; } 15%, 75% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+
+/* Visual stage. Shadows are static; only their opacity and scale follow the beat */
+.stage-edge { box-shadow: inset 0 0 120px 10px color-mix(in oklab, var(--glow), transparent 62%); }
+.stage-halo { box-shadow: 0 0 60px 14px color-mix(in oklab, var(--glow), transparent 35%); }
+.stage-controls button.bg-text { box-shadow: 0 0 26px color-mix(in oklab, var(--glow), transparent 45%); }
+.stage .slider::-webkit-slider-runnable-track {
+  height: 5px;
+  background: linear-gradient(to right, var(--glow) var(--fill, 0%), rgb(255 255 255 / 0.14) var(--fill, 0%));
+}
+
+/* 3D hover tilt; --rx/--ry/--gx/--gy are set from the pointer */
+.tilt {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.15s ease-out;
+  transform-style: preserve-3d;
+}
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.28), transparent 55%);
+  transition: opacity 0.2s;
+}
+.tilt:hover::after { opacity: 1; }
+
+.animate-rise { animation: rise 0.18s ease-out; }
+.animate-sheet { animation: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.animate-float { animation: float-up 2.6s ease-out forwards; }
+.animate-pop { animation: pop 0.9s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-float { animation-duration: 2.6s !important; }
 }

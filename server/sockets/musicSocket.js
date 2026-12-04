@@ -317,6 +317,50 @@ function registerSocketHandlers(io, MAX_ROOM_SIZE = 20) {
       }
     });
 
+    // Reorder / add / remove queue items without restarting the current song
+    socket.on('update_queue', ({ roomId, playlist, currentTrackIndex } = {}) => {
+      const room = rooms.get(roomId?.toLowerCase());
+      if (!room || !socket.rooms.has(room.id)) return;
+      if (!Array.isArray(playlist) || playlist.length > 200) return;
+
+      const index = Number.isInteger(currentTrackIndex) && currentTrackIndex >= 0 && currentTrackIndex < playlist.length
+        ? currentTrackIndex
+        : 0;
+      const trackKey = (t) => t && (t.videoId || t.src);
+      if (trackKey(room.playlist[room.currentTrackIndex]) !== trackKey(playlist[index])) {
+        room.currentTime = 0;
+        room.lastUpdated = Date.now();
+      }
+
+      room.playlist = playlist;
+      room.currentTrackIndex = index;
+      socket.to(room.id).emit('queue_synced', { playlist, currentTrackIndex: index });
+
+      Room.findOneAndUpdate(
+        { roomId: room.id },
+        { playlist, currentTrackIndex: index, lastActive: new Date() },
+        { upsert: true }
+      ).catch(() => {});
+    });
+
+    // Floating emoji reactions (not stored)
+    socket.on('reaction', ({ roomId, emoji } = {}) => {
+      const room = rooms.get(roomId?.toLowerCase());
+      if (!room || !socket.rooms.has(room.id)) return;
+      if (typeof emoji !== 'string' || emoji.length > 8) return;
+
+      const now = Date.now();
+      if (now - (socket.lastReactionAt || 0) < 300) return;
+      socket.lastReactionAt = now;
+
+      const member = room.members.find(m => m.id === socket.id);
+      io.to(room.id).emit('reaction', {
+        id: now + Math.random().toString(36).slice(2),
+        emoji,
+        name: member?.name || 'Friend'
+      });
+    });
+
     // Add Track to Queue
     socket.on('add_track', ({ roomId, track, username }) => {
       const room = rooms.get(roomId?.toLowerCase());
@@ -328,6 +372,8 @@ function registerSocketHandlers(io, MAX_ROOM_SIZE = 20) {
         artist: track.artist || username || 'Unknown Artist',
         src: track.src,
         duration: track.duration || 0,
+        videoId: track.videoId,
+        isYouTube: Boolean(track.isYouTube),
         cover: track.cover || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&q=80'
       };
 
