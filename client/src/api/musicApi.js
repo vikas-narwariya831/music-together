@@ -49,22 +49,13 @@ export const fetchYouTubeTrack = async (videoId) => {
   }
 };
 
-const YOUTUBE_API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
-export const canSearchYouTube = Boolean(YOUTUBE_API_KEY);
-
 const decodeEntities = (text) => new DOMParser().parseFromString(text, 'text/html').documentElement.textContent;
 
-/** Search by name through the YouTube Data API. Searches are limited by a daily quota */
+/** Search by name. The server holds the API key; searches are limited by a daily quota */
 export const searchYouTube = async (query) => {
-  const { data } = await axios.get('https://www.googleapis.com/youtube/v3/search', {
-    params: { part: 'snippet', type: 'video', videoEmbeddable: true, maxResults: 20, q: query, key: YOUTUBE_API_KEY },
-    timeout: 10000
-  });
+  const { data } = await api.get('/youtube/search', { params: { q: query } });
   return (data.items || []).map((item) =>
-    youTubeTrack(item.id.videoId, {
-      title: decodeEntities(item.snippet.title),
-      artist: decodeEntities(item.snippet.channelTitle)
-    })
+    youTubeTrack(item.videoId, { title: decodeEntities(item.title), artist: decodeEntities(item.channel) })
   );
 };
 

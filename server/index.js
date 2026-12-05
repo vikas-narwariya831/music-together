@@ -56,6 +56,7 @@ const apiLimiter = rateLimit({
 
 // Apply limiters
 app.use('/api/search', searchLimiter);
+app.use('/api/youtube', searchLimiter);
 app.use('/api', apiLimiter);
 
 // ── REST Routes ───────────────────────────────────────────────────────────────

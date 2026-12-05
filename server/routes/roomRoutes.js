@@ -10,9 +10,11 @@ const {
   saveUserProfile,
   getUserProfile
 } = require('../controllers/userController');
+const { searchYouTube } = require('../controllers/youtubeController');
 
 // Music & Rooms
 router.get('/search', searchFullSongs);
+router.get('/youtube/search', searchYouTube);
 router.get('/rooms', getActiveRooms);
 router.get('/rooms/:roomId', getRoomDetails);
 router.get('/tracks/catalog', getCatalogTracks);

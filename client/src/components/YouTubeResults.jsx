@@ -2,18 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, Search, SearchX } from 'lucide-react';
 import TrackList, { TrackSkeleton } from './TrackList';
 import { EmptyState } from './ui';
-import { canSearchYouTube, searchYouTube } from '../api/musicApi';
+import { searchYouTube } from '../api/musicApi';
 
 /** Searches only when Enter is pressed, because the daily YouTube quota is small */
 export default function YouTubeResults({ query, submitted, listProps }) {
-  const [found, setFound] = useState({ term: '', tracks: [], error: false });
+  const [found, setFound] = useState({ term: '', tracks: [], error: '' });
 
   useEffect(() => {
-    if (!canSearchYouTube || submitted.length < 2) return;
+    if (submitted.length < 2) return;
     let cancelled = false;
     searchYouTube(submitted)
-      .then((tracks) => !cancelled && setFound({ term: submitted, tracks, error: false }))
-      .catch(() => !cancelled && setFound({ term: submitted, tracks: [], error: true }));
+      .then((tracks) => !cancelled && setFound({ term: submitted, tracks, error: '' }))
+      .catch((err) => !cancelled && setFound({ term: submitted, tracks: [], error: err.response?.data?.error || 'The server could not be reached.' }));
     return () => { cancelled = true; };
   }, [submitted]);
 
@@ -28,13 +28,6 @@ export default function YouTubeResults({ query, submitted, listProps }) {
     </a>
   );
 
-  if (!canSearchYouTube) {
-    return (
-      <EmptyState icon={Search} title="Paste a YouTube link in the box above" action={openOnYouTube}>
-        It plays here as audio. Searching by name needs VITE_YOUTUBE_API_KEY in client/.env.
-      </EmptyState>
-    );
-  }
   if (!submitted || submitted !== query) {
     return <EmptyState icon={Search} title="Type a song name and press Enter" />;
   }
@@ -42,7 +35,7 @@ export default function YouTubeResults({ query, submitted, listProps }) {
   if (!found.tracks.length) {
     return (
       <EmptyState icon={SearchX} title={found.error ? 'YouTube search failed' : 'No videos found'} action={openOnYouTube}>
-        {found.error ? 'Check the API key or today’s quota. Pasting a link still works.' : 'Try a different spelling.'}
+        {found.error ? `${found.error} Pasting a link still works.` : 'Try a different spelling.'}
       </EmptyState>
     );
   }
