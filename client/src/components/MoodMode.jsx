@@ -1,13 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { X, Zap, CloudRain, Megaphone, Heart, Maximize, Minimize, ListMusic, Play, Volume2, VolumeX, Palette, AudioLines } from 'lucide-react';
 import { SeekBar, Transport } from './Player';
 import { Cover, IconButton } from './ui';
-import MoodScene from './MoodScene';
 import Visualizer from './Visualizer';
 import { useStored } from '../hooks/useStored';
 import { MOODS, THEMES, detectMood, themeFor } from '../lib/themes';
 import { cx, trackKey } from '../lib/utils';
 import './mood.css';
+
+// Three.js is large, so it loads only when mood mode is opened
+const Scene3D = lazy(() => import('./Scene3D'));
 
 /** Two-tone truck horn */
 function honk(context) {
@@ -139,14 +141,17 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
       role="dialog"
       aria-label="Mood mode"
       data-theme="dark"
+      style={{ '--accent': `rgb(${theme.tint})`, '--accent-ink': '#0c0c0d' }}
       className={cx('animate-sheet fixed inset-0 z-40 flex flex-col overflow-hidden bg-black text-text outline-none', !isPlaying && 'mood-parked')}
     >
-      <div className="relative min-h-0 flex-1">
-        <MoodScene key={theme.id} theme={theme}>
+      <div className="absolute inset-0">
+        <Suspense fallback={<div className="absolute inset-0" style={{ background: `linear-gradient(${theme.sky.join(', ')})` }} />}>
+          <Scene3D key={theme.id} theme={theme} isPlaying={isPlaying}>
           {visualsOn && (
-            <Visualizer style={theme.visual} tint={theme.tint} analyser={analyser} isPlaying={isPlaying} usesAudioElement={!track?.isYouTube} />
+            <Visualizer style={theme.visual} tint={theme.tint} analyser={analyser} isPlaying={isPlaying} usesAudioElement={!track?.isYouTube} className="pointer-events-none opacity-60 mix-blend-screen [mask-image:linear-gradient(to_bottom,black_25%,transparent_62%)]" />
           )}
-        </MoodScene>
+          </Scene3D>
+        </Suspense>
         {flash > 0 && <div key={flash} className="mood-flash" aria-hidden="true" />}
       </div>
 
@@ -221,7 +226,10 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
       )}
 
       {/* Player controls */}
-      <div className="mood-dash px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+      <div
+        className="mood-dash relative mt-auto px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-14"
+        style={{ background: `linear-gradient(transparent, color-mix(in srgb, ${theme.sky[0]} 62%, transparent) 40%, color-mix(in srgb, ${theme.sky[0]} 88%, transparent))` }}
+      >
         <div className="mx-auto flex max-w-3xl flex-col gap-2">
           <div className="flex items-center gap-2">
             {track && <Cover src={track.cover} className="h-12 w-12 shrink-0 rounded-lg" />}

@@ -1,5 +1,6 @@
 import React from 'react';
 import TruckArt from './TruckArt';
+import Desert from './Desert';
 
 // Fixed "random" numbers, so nothing jumps around on re-render
 const noise = (i, salt) => {
@@ -100,12 +101,7 @@ const LAND = {
       })}
     </Scenery>
   ),
-  desert: () => (
-    <Scenery>
-      <path d="M0 400V280Q300 170 700 300Q1100 190 1600 270V400Z" fill="#b5643a" />
-      <path d="M0 400V350Q500 250 900 350Q1250 300 1600 345V400Z" fill="#7d3f26" />
-    </Scenery>
-  ),
+  desert: Desert,
   sea: () => (
     <div className="mood-sea">
       <div className="mood-waves" />
@@ -181,7 +177,6 @@ function Train() {
 const PROPS = {
   truck: () => <div className="mood-vehicle"><TruckArt /></div>,
   train: () => <div className="mood-vehicle"><Train /></div>,
-  camel: () => <span className="mood-emoji mood-bounce" style={{ left: '44%', bottom: '9%' }}>🐪</span>,
   boat: () => <span className="mood-emoji mood-sway" style={{ left: '20%', bottom: '14%' }}>⛵</span>,
   chai: () => <span className="mood-emoji" style={{ right: '8%', bottom: '3%' }}>☕</span>,
   fire: () => <span className="mood-emoji mood-flicker" style={{ left: '46%', bottom: '4%' }}>🔥</span>,

@@ -55,7 +55,7 @@ const decodeEntities = (text) => new DOMParser().parseFromString(text, 'text/htm
 export const searchYouTube = async (query) => {
   const { data } = await api.get('/youtube/search', { params: { q: query } });
   return (data.items || []).map((item) =>
-    youTubeTrack(item.videoId, { title: decodeEntities(item.title), artist: decodeEntities(item.channel) })
+    ({ ...youTubeTrack(item.videoId, { title: decodeEntities(item.title), artist: decodeEntities(item.channel) }), duration: item.duration || 0 })
   );
 };
 

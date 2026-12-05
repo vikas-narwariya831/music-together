@@ -350,6 +350,7 @@ export default function App() {
         queueOpen={panel === 'queue'}
         onSleep={() => setDialog({ type: 'sleep' })}
         sleepActive={Boolean(sleep)}
+        onMood={ui.openMood}
       />
       <MobileNav
         view={view}
@@ -371,6 +372,7 @@ export default function App() {
           onQueue={() => ui.openPanel('queue')}
           onSleep={() => setDialog({ type: 'sleep' })}
           sleepActive={Boolean(sleep)}
+          onMood={ui.openMood}
         />
       )}
 

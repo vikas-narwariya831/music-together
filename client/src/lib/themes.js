@@ -44,7 +44,7 @@ export const THEMES = [
   row('truck-day', 'travel', 'Truck safar', ['#4aa8ee', '#b9e2f8', '#ffe3b0'], 'road', null, 'truck', 'bars', '255 150 40', 'sun'),
   row('truck-night', 'travel', 'Raat ka truck', ['#070b22', '#1b2152', '#4a2f5e'], 'road', 'dust', 'truck', 'meteors', '255 180 60', 'moon'),
   row('train', 'travel', 'Rail yatra', ['#6fb3d9', '#f4c995', '#f7a072'], 'road', null, 'train', 'oscillo', '255 120 70', 'sun'),
-  row('desert', 'travel', 'Registaan', ['#5a2a6e', '#e0654f', '#ffc06a'], 'desert', 'dust', 'camel', 'terrain', '255 170 60', 'sun'),
+  row('desert', 'travel', 'Registaan', ['#5a2a6e', '#e0654f', '#ffc06a'], 'desert', null, null, 'aurora', '255 170 60'),
 
   row('bhakti-temple', 'devotional', 'Mandir ki aarti', ['#4a1d0c', '#c25a14', '#ffc55c'], 'temple', 'petals', 'diya', 'sunflower', '255 170 30', 'sun'),
   row('bhakti-ghat', 'devotional', 'Ganga ghat', ['#0d0b24', '#3b2458', '#c2603f'], 'sea', 'lanterns', 'diya', 'ripples', '255 150 50', 'moon'),

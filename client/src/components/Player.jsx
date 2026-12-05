@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, Volume2, Volume1, VolumeX,
-  Heart, ListMusic, Maximize2, Loader2, Moon,
+  Heart, ListMusic, Maximize2, Loader2, Moon, Sparkles,
 } from 'lucide-react';
 import { Cover, IconButton } from './ui';
 import { useClock } from '../hooks/useClock';
@@ -78,7 +78,7 @@ function MiniProgress({ clock, duration }) {
   );
 }
 
-export default function PlayerBar({ tint, player, library, onExpand, onQueue, queueOpen, onSleep, sleepActive }) {
+export default function PlayerBar({ tint, player, library, onExpand, onQueue, queueOpen, onSleep, sleepActive, onMood }) {
   const { track, actions, volume, isMuted, clock, duration, isPlaying } = player;
   const liked = track && library.likedKeys.has(trackKey(track));
   const level = isMuted ? 0 : volume;
@@ -152,6 +152,9 @@ export default function PlayerBar({ tint, player, library, onExpand, onQueue, qu
             onChange={(e) => actions.setVolume(Number(e.target.value))}
             style={{ '--fill': `${level * 100}%` }}
           />
+          <IconButton label="Mood mode (themes)" onClick={onMood}>
+            <Sparkles size={17} />
+          </IconButton>
           <IconButton label="Visual stage" onClick={onExpand}>
             <Maximize2 size={16} />
           </IconButton>

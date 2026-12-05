@@ -80,7 +80,9 @@
 .mood-flicker { animation: mood-flicker 0.8s ease-in-out infinite; transform-origin: bottom; }
 
 .mood-flash { position: absolute; inset: 0; pointer-events: none; background: #dfe8ff; opacity: 0; animation: mood-flash 0.9s ease-out; }
-.mood-dash { background: rgb(10 8 14 / 0.86); border-top: 1px solid rgb(255 255 255 / 0.14); backdrop-filter: blur(10px); }
+/* Controls sit on the scene itself; shadows keep them readable on bright skies */
+.mood-dash { color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / 0.7); --muted: rgb(255 255 255 / 0.82); --hover: rgb(255 255 255 / 0.22); }
+.mood-dash svg { filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6)); }
 
 /* The journey stops when the music does */
 .mood-parked .mood-layer,

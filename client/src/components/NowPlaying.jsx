@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, Heart, ListMusic, Moon, Volume2, VolumeX, Maximize, Minimize, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Heart, ListMusic, Moon, Volume2, VolumeX, Maximize, Minimize, SlidersHorizontal, Sparkles } from 'lucide-react';
 import Visualizer from './Visualizer';
 import VisualControls, { DEFAULT_PREFS } from './VisualControls';
 import { Cover, IconButton } from './ui';
@@ -20,7 +20,7 @@ const REACTIONS = ['❤️', '🔥', '👏', '🎶'];
 const IDLE_MS = 4000;
 
 /** Full-screen "visual stage": artwork, live visuals and controls */
-export default function NowPlaying({ player, library, tint, room, analyser, onClose, onQueue, onSleep, sleepActive }) {
+export default function NowPlaying({ player, library, tint, room, analyser, onClose, onQueue, onSleep, sleepActive, onMood }) {
   const { track, actions, isPlaying, isMuted, volume } = player;
   const [savedStyle, setStyle] = useStored('visual', 'orbit');
   const [style, styleName, layout] = VISUALS.find(([id]) => id === savedStyle) ?? VISUALS[0];
@@ -245,6 +245,9 @@ export default function NowPlaying({ player, library, tint, room, analyser, onCl
         </IconButton>
         <IconButton label="Sleep timer" active={sleepActive} onClick={onSleep} className="sm:hidden">
           <Moon size={19} />
+        </IconButton>
+        <IconButton label="Mood mode (themes)" onClick={onMood} className="text-text">
+          <Sparkles size={19} />
         </IconButton>
         <IconButton label="Customise visuals" active={customising} onClick={() => setCustomising((open) => !open)} className="text-text">
           <SlidersHorizontal size={19} />
