@@ -14,6 +14,11 @@ export const MOODS = [
 // Compact rows: id, mood, name, sky colours, scenery, particles, extra object, visual, accent (r g b), sun/moon
 const row = (id, mood, name, sky, land, particles, prop, visual, tint, orb) => ({ id, mood, name, sky, land, particles, prop, visual, tint, orb });
 
+const cinema = (shader, mood, name, sky, tint, particles = null) => ({
+  ...row(`cine-${shader}`, mood, name, sky, 'none', particles, null, null, tint),
+  shader,
+});
+
 export const THEMES = [
   row('rain-city', 'rain', 'Baarish wali raat', ['#05071a', '#131a3d', '#33295a'], 'city', 'rain', 'chai', 'ripples', '110 160 255'),
   row('rain-hills', 'rain', 'Pahaadi saawan', ['#243b4a', '#4d7078', '#9bb8b0'], 'hills', 'rain', null, 'oscillo', '90 200 180'),
@@ -54,6 +59,18 @@ export const THEMES = [
   row('josh-fire', 'energy', 'Aag', ['#0f0202', '#4a0a05', '#c2380a'], 'mountains', 'embers', null, 'flames', '255 90 20'),
   row('josh-warp', 'energy', 'Warp speed', ['#000000', '#07071f', '#14145a'], 'none', 'dust', null, 'warp', '120 170 255'),
   row('josh-stage', 'energy', 'Live concert', ['#050505', '#1a0f2e', '#5a1030'], 'stage', 'notes', null, 'spikes', '255 50 90'),
+
+  // Cinematic scenes, drawn entirely by the graphics card
+  cinema('nebula', 'chill', 'Nebula', ['#05010f', '#3a1064', '#0a4a78'], '190 130 255'),
+  cinema('aurora', 'chill', 'Northern lights', ['#01030c', '#0b6b52', '#04121c'], '80 255 170'),
+  cinema('synthwave', 'party', 'Synthwave sunset', ['#0d0229', '#f2407f', '#1a0533'], '255 80 190'),
+  cinema('ocean', 'romantic', 'Golden samandar', ['#1f2159', '#ff8538', '#05121f'], '255 160 70'),
+  cinema('tunnel', 'energy', 'Light tunnel', ['#02030a', '#22307a', '#0a0418'], '110 190 255'),
+  cinema('lava', 'energy', 'Molten lava', ['#120000', '#a32000', '#2a0300'], '255 140 30'),
+  cinema('glass', 'sad', 'Bheega sheesha', ['#080a17', '#2a2250', '#0c0e1d'], '150 170 255', 'rain'),
+  cinema('clouds', 'travel', 'Baadlon ke upar', ['#29509e', '#ffad73', '#3a2850'], '255 180 120'),
+  cinema('deep', 'devotional', 'Gehraai', ['#04707f', '#032a40', '#000812'], '80 230 220'),
+  cinema('silk', 'romantic', 'Neon silk', ['#05030f', '#4a1a6e', '#06101f'], '220 120 255'),
 ];
 
 const hash = (text) => [...String(text)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -75,9 +92,9 @@ export function detectMood(track) {
   return best;
 }
 
-/** Same song, same theme every time. Songs with no clue get any theme */
+/** Same song, same theme every time. Songs with no clue get a cinematic one */
 export function themeFor(track) {
   const mood = detectMood(track);
-  const pool = mood ? THEMES.filter((t) => t.mood === mood) : THEMES;
+  const pool = THEMES.filter((t) => (mood ? t.mood === mood : t.shader));
   return pool[hash(trackKey(track)) % pool.length];
 }

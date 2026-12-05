@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { X, Zap, CloudRain, Megaphone, Heart, Maximize, Minimize, ListMusic, Play, Volume2, VolumeX, Palette, AudioLines } from 'lucide-react';
 import { SeekBar, Transport } from './Player';
 import { Cover, IconButton } from './ui';
@@ -7,6 +7,7 @@ import { useStored } from '../hooks/useStored';
 import { MOODS, THEMES, detectMood, themeFor } from '../lib/themes';
 import { cx, trackKey } from '../lib/utils';
 import './mood.css';
+import ShaderScene from './ShaderScene';
 
 // Three.js is large, so it loads only when mood mode is opened
 const Scene3D = lazy(() => import('./Scene3D'));
@@ -72,6 +73,10 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
   const [flash, setFlash] = useState(0);
   const [rainSound, setRainSound] = useState(false);
   const rootRef = useRef(null);
+  const levels = useRef({ pulse: 0, bass: 0 }); // latest beat, for the cinematic scenes
+  const onFrame = useCallback((frame) => {
+    if (frame) levels.current = { pulse: frame.pulse, bass: frame.bass };
+  }, []);
   const audioContext = useRef(null);
 
   const sources = [
@@ -150,13 +155,20 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
       className={cx('animate-sheet fixed inset-0 z-40 flex flex-col overflow-hidden bg-black text-text outline-none', !isPlaying && 'mood-parked')}
     >
       <div className="absolute inset-0">
-        <Suspense fallback={<div className="absolute inset-0" style={{ background: `linear-gradient(${theme.sky.join(', ')})` }} />}>
-          <Scene3D key={theme.id} theme={theme} isPlaying={isPlaying}>
-          {visualsOn && (
-            <Visualizer style={theme.visual} tint={theme.tint} analyser={analyser} isPlaying={isPlaying} usesAudioElement={!track?.isYouTube} className="pointer-events-none opacity-60 mix-blend-screen [mask-image:linear-gradient(to_bottom,black_25%,transparent_62%)]" />
-          )}
-          </Scene3D>
-        </Suspense>
+        {theme.shader ? (
+          <div className="absolute inset-0" style={{ background: `linear-gradient(${theme.sky.join(', ')})` }}>
+            <ShaderScene key={theme.id} name={theme.shader} isPlaying={isPlaying} levels={levels} />
+            <Visualizer style="none" tint={theme.tint} analyser={analyser} isPlaying={isPlaying} usesAudioElement={!track?.isYouTube} onFrame={onFrame} className="pointer-events-none" />
+          </div>
+        ) : (
+          <Suspense fallback={<div className="absolute inset-0" style={{ background: `linear-gradient(${theme.sky.join(', ')})` }} />}>
+            <Scene3D key={theme.id} theme={theme} isPlaying={isPlaying}>
+            {visualsOn && (
+              <Visualizer style={theme.visual} tint={theme.tint} analyser={analyser} isPlaying={isPlaying} usesAudioElement={!track?.isYouTube} className="pointer-events-none opacity-60 mix-blend-screen [mask-image:linear-gradient(to_bottom,black_25%,transparent_62%)]" />
+            )}
+            </Scene3D>
+          </Suspense>
+        )}
         {flash > 0 && <div key={flash} className="mood-flash" aria-hidden="true" />}
       </div>
 
@@ -170,9 +182,11 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
             <CloudRain size={18} />
           </IconButton>
         )}
-        <IconButton label={visualsOn ? 'Hide visuals' : 'Show visuals'} aria-pressed={visualsOn} onClick={() => setVisualsOn((on) => !on)} className={cx('!text-white', visualsOn ? 'bg-accent/70' : 'bg-black/40')}>
-          <AudioLines size={18} />
-        </IconButton>
+        {!theme.shader && (
+          <IconButton label={visualsOn ? 'Hide visuals' : 'Show visuals'} aria-pressed={visualsOn} onClick={() => setVisualsOn((on) => !on)} className={cx('!text-white', visualsOn ? 'bg-accent/70' : 'bg-black/40')}>
+            <AudioLines size={18} />
+          </IconButton>
+        )}
         <IconButton label="Themes" aria-pressed={themesOpen} onClick={() => { setThemesOpen((open) => !open); setListOpen(false); }} className="bg-black/40 !text-white">
           <Palette size={18} />
         </IconButton>
@@ -187,13 +201,13 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
             Auto: match the song
           </button>
           <p className="mt-1 text-xs text-muted">
-            {mood ? `This song looks like: ${MOODS.find(([id]) => id === mood)[1]}` : 'No mood found in this song’s name, so Auto picks any theme.'}
+            {mood ? `This song looks like: ${MOODS.find(([id]) => id === mood)[1]}` : 'No mood found in this song’s name, so Auto picks a cinematic one.'}
           </p>
-          {MOODS.map(([id, label]) => (
+          {[['cinema', '✨ Cinematic (naya)'], ...MOODS].map(([id, label]) => (
             <section key={id} className="mt-3">
               <h3 className="mb-1.5 text-sm font-semibold">{label}</h3>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {THEMES.filter((t) => t.mood === id).map((t) => (
+                {THEMES.filter((t) => (id === 'cinema' ? t.shader : t.mood === id && !t.shader)).map((t) => (
                   <button
                     key={t.id}
                     type="button"

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { canvasTexture, halo, mesh, noise } from './kit';
+import { halo, mesh, noise } from './kit';
+import { crownArt, painted, rearArt, sideArt } from './truckArt';
 
 /* Road vehicles. All face -z (forward) and stand on y = 0. Each returns { group, roll(distance) } */
 
@@ -43,53 +44,48 @@ function wheel(parent, x, y, z, radius, width) {
 
 const roller = (group, wheels) => ({ group, roll: (distance) => wheels.forEach(([w, radius]) => { w.rotation.x = -distance / radius; }) });
 
-function sign(width, height, background, lines) {
-  return canvasTexture(width, height, (ctx) => {
-    ctx.fillStyle = background;
-    ctx.fillRect(0, 0, width, height);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    lines.forEach(([text, y, size, color, band]) => {
-      if (band) {
-        ctx.fillStyle = band;
-        ctx.fillRect(width * 0.05, y - size * 0.7, width * 0.9, size * 1.4);
-      }
-      ctx.font = `800 ${size}px sans-serif`;
-      ctx.fillStyle = color;
-      ctx.fillText(text, width / 2, y, width * 0.86);
-    });
-    ctx.strokeStyle = '#ffd23f';
-    ctx.lineWidth = width * 0.025;
-    ctx.strokeRect(width * 0.015, width * 0.015, width * 0.97, height - width * 0.03);
-    // road dust along the bottom
-    const dust = ctx.createLinearGradient(0, height * 0.7, 0, height);
-    dust.addColorStop(0, 'rgba(120,90,60,0)');
-    dust.addColorStop(1, 'rgba(120,90,60,0.55)');
-    ctx.fillStyle = dust;
-    ctx.fillRect(0, height * 0.7, width, height * 0.3);
-  });
+/** Tarpaulin load, ropes, tassels and reflectors: only on the truck you follow */
+function decorate(group) {
+  const tarp = new THREE.BoxGeometry(2.55, 0.9, 5.1, 18, 8, 30);
+  const points = tarp.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const v = new THREE.Vector3().fromBufferAttribute(points, i);
+    const top = Math.max(0, v.y / 0.45);
+    const slope = 1 - (v.x / 1.3) ** 2 * 0.55;
+    const wrinkle = Math.sin(v.z * 6 + v.x * 3) * 0.035 + Math.sin(v.x * 9 - v.z * 2) * 0.025;
+    points.setY(i, v.y + top * (slope * 0.32 - 0.2 + wrinkle));
+  }
+  tarp.computeVertexNormals();
+  mesh(tarp, new THREE.MeshStandardMaterial({ color: '#1f4f8f', roughness: 0.6 }), 0, 4.7, 1.1, group);
+  const rope = new THREE.MeshStandardMaterial({ color: '#d8c290', roughness: 1 });
+  for (let z = -0.9; z <= 3.2; z += 1.02) {
+    const curve = new THREE.CatmullRomCurve3([[-1.42, 4.1], [-1.3, 4.95], [-0.6, 5.22], [0.6, 5.22], [1.3, 4.95], [1.42, 4.1]].map(([x, y]) => new THREE.Vector3(x, y, z)));
+    mesh(new THREE.TubeGeometry(curve, 30, 0.028, 6), rope, 0, 0, 0, group);
+  }
+  const strip = [new THREE.MeshStandardMaterial({ color: '#e8281c', emissive: '#6a0d08' }), new THREE.MeshStandardMaterial({ color: '#f5f5f5', emissive: '#555' })];
+  for (let i = 0; i < 14; i++) mesh(new THREE.BoxGeometry(0.19, 0.13, 0.04), strip[i % 2], -1.24 + i * 0.191, 1.3, 3.83, group);
+  // marigold-coloured fringe that swings as the truck moves
+  const swing = [];
+  for (let i = 0; i < 19; i++) {
+    const tassel = new THREE.Group();
+    const colour = ['#ff9d00', '#e8281c', '#ffd23f'][i % 3];
+    bar(tassel, [0, 0, 0], [0, -0.24, 0], 0.012, rope);
+    mesh(new THREE.ConeGeometry(0.06, 0.18, 8), new THREE.MeshStandardMaterial({ color: colour }), 0, -0.3, 0, tassel);
+    tassel.position.set(-1.26 + i * 0.14, 1.0, 3.96);
+    group.add(tassel);
+    swing.push(tassel);
+  }
+  return (distance) => swing.forEach((tassel, i) => { tassel.rotation.z = Math.sin(distance * 1.6 + i * 0.7) * 0.2; });
 }
 
 /** An Indian goods truck */
-export function truck(cabColor = '#b3201f', night = false) {
+export function truck(cabColor = '#b3201f', night = false, decorated = false) {
   const group = new THREE.Group();
   const body = paint('#c25e0c');
   const cab = paint(cabColor);
   const dark = new THREE.MeshStandardMaterial({ color: '#1c1c20', roughness: 0.7, metalness: 0.4 });
-  const painted = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.55, metalness: 0.1 });
-
-  const rear = painted(sign(640, 620, '#17653f', [
-    ['HORN OK PLEASE', 90, 66, '#b3201f', '#ffd23f'],
-    ['बुरी नज़र वाले', 250, 62, '#fff'],
-    ['तेरा मुँह काला', 340, 62, '#fff'],
-    ['अपना टाइम आएगा', 440, 44, '#ffd23f'],
-    ['MH 12 AB 1234', 545, 46, '#111', '#fff'],
-  ]));
-  const side = painted(sign(1280, 620, '#17653f', [
-    ['भारत की शान', 170, 120, '#b3201f', '#ffd23f'],
-    ['GOODS CARRIER', 370, 100, '#fff'],
-    ['ALL INDIA PERMIT', 500, 62, '#ffd23f'],
-  ]));
+  const rear = painted(rearArt());
+  const side = painted(sideArt());
   // Box faces: +x, -x, +y, -y, +z (rear), -z
   mesh(new THREE.BoxGeometry(2.7, 2.7, 5.4), [side, side, body, body, rear, body], 0, 2.75, 1.1, group);
   rounded(2.86, 0.22, 5.55, 0.08, paint('#e0a11b'), 0, 4.18, 1.1, group);
@@ -99,7 +95,7 @@ export function truck(cabColor = '#b3201f', night = false) {
 
   rounded(2.6, 2.35, 2.1, 0.32, cab, 0, 2.35, -2.9, group);
   rounded(2.75, 0.5, 2.35, 0.16, paint('#e0a11b'), 0, 3.72, -2.95, group);
-  mesh(new THREE.PlaneGeometry(2.3, 0.42), painted(sign(512, 96, '#ffd23f', [['जय माता दी', 50, 52, '#b3201f']])), 0, 3.72, -4.14, group).rotation.y = Math.PI;
+  mesh(new THREE.PlaneGeometry(2.3, 0.42), painted(crownArt()), 0, 3.72, -4.14, group).rotation.y = Math.PI;
   const windscreen = glass();
   rounded(2.25, 0.95, 0.12, 0.05, windscreen, 0, 2.85, -3.94, group);
   [-1.31, 1.31].forEach((x) => rounded(0.06, 0.85, 1.15, 0.02, windscreen, x, 2.85, -3.1, group));
@@ -130,7 +126,10 @@ export function truck(cabColor = '#b3201f', night = false) {
 
   const wheels = [];
   [-2.75, 1.7, 3.05].forEach((z) => [-1.18, 1.18].forEach((x) => wheels.push([wheel(group, x, 0.68, z, 0.68, 0.46), 0.68])));
-  return roller(group, wheels);
+  const swing = decorated ? decorate(group) : null;
+  const rolling = roller(group, wheels);
+  if (!swing) return rolling;
+  return { group, roll: (distance) => { rolling.roll(distance); swing(distance); } };
 }
 
 /** A hatchback or sedan */

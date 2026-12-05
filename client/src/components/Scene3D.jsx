@@ -4,7 +4,11 @@ import MoodScene from './MoodScene';
 import { LANDS } from '../lib/three/lands';
 import { PROPS, floatingLamps } from '../lib/three/props';
 import { weather } from '../lib/three/weather';
-import { highway } from '../lib/three/highway';
+import { highway, highwayCamera } from '../lib/three/highway';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ball, canvasTexture, glowMat, halo, noise } from '../lib/three/kit';
 import { isLite } from '../lib/utils';
 
@@ -32,9 +36,10 @@ function buildScene(theme, renderer) {
 
   if (theme.orb) {
     const colour = day ? '#ffd45c' : '#e9ecff';
-    ball(day ? 3 : 2.4, glowMat(colour, { fog: false }), 22, 17, -45, scene, 32);
+    const [ox, oy, oz] = theme.prop === 'truck' ? [42, 24, -120] : [22, 17, -45];
+    ball(day ? 3 : 2.4, glowMat(colour, { fog: false }), ox, oy, oz, scene, 32);
     const shine = halo(colour, day ? 22 : 14, 0.7);
-    shine.position.set(22, 17, -44);
+    shine.position.set(ox, oy, oz + 0.5);
     scene.add(shine);
   }
   if (!day) {
@@ -109,12 +114,21 @@ export default function Scene3D({ theme, isPlaying, children }) {
       renderer.shadowMap.enabled = !lite;
       renderer.shadowMap.type = THREE.PCFShadowMap;
     }
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, driving ? 420 : 200);
+    // At night, lamps and headlights spill light
+    let composer = null;
+    if (driving && !lite && theme.orb !== 'sun') {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.5, 0.82));
+      composer.addPass(new OutputPass());
+    }
     let distance = 20;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = host;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
+      composer?.setSize(w, h);
       camera.aspect = w / h;
       if (driving) camera.fov = camera.aspect < 1 ? 66 : 48;
       camera.setViewOffset(w, h, 0, Math.min(90, h * 0.12), w, h); // keeps the foreground above the controls
@@ -144,7 +158,7 @@ export default function Scene3D({ theme, isPlaying, children }) {
     const draw = (now) => {
       frame = requestAnimationFrame(draw);
       if (lite && now - last < 30) return;
-      const dt = Math.min(0.05, (now - last) / 1000) * (calm ? 0.2 : 1);
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)) * (calm ? 0.2 : 1); // the first timestamp can precede `last`
       last = now;
       time += dt;
       if (playing.current) travel += dt;
@@ -152,16 +166,14 @@ export default function Scene3D({ theme, isPlaying, children }) {
       const far = intro * intro * intro; // fast at first, gentle at the end
       x += ((calm ? 0 : Math.sin(time * 0.17) * 2.5 + pointer.x * 7) - x) * 0.04;
       y += (5 - (calm ? 0 : pointer.y * 3) - y) * 0.04;
-      if (driving) {
-        // Just behind the truck, looking down the road
-        camera.position.set(1.4 + x * 0.25 + far * 7, y * 0.5 + 2.4 + far * 9, 13 + far * 14);
-        camera.lookAt(-0.6, 2, -8);
-      } else {
+      if (driving) highwayCamera(camera, time, calm ? { x: 0, y: 0 } : pointer, intro);
+      else {
         camera.position.set(x + far * 10, y + far * 7, distance + far * 16);
         camera.lookAt(0, 3, -2);
       }
       update(time, travel);
-      renderer.render(scene, camera);
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(draw);
 
@@ -169,6 +181,8 @@ export default function Scene3D({ theme, isPlaying, children }) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('pointermove', onPointer);
+      composer?.passes.forEach((pass) => pass.dispose?.());
+      composer?.dispose();
       dispose(scene);
       renderer.dispose();
       renderer.forceContextLoss();
