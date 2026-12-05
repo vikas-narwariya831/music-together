@@ -4,10 +4,11 @@ import MoodScene from './MoodScene';
 import { LANDS } from '../lib/three/lands';
 import { PROPS, floatingLamps } from '../lib/three/props';
 import { weather } from '../lib/three/weather';
+import { highway } from '../lib/three/highway';
 import { ball, canvasTexture, glowMat, halo, noise } from '../lib/three/kit';
 import { isLite } from '../lib/utils';
 
-function buildScene(theme) {
+function buildScene(theme, renderer) {
   const scene = new THREE.Scene();
   const [top, middle, bottom] = theme.sky;
   scene.background = canvasTexture(4, 256, (ctx) => {
@@ -44,12 +45,23 @@ function buildScene(theme) {
     scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({ color: '#ffffff', size: 0.32, fog: false })));
   }
 
-  const updates = [LANDS[theme.land]?.(scene)];
-  const prop = theme.land === 'desert' ? 'caravan' : theme.prop;
-  updates.push(PROPS[prop]?.(scene));
-  if (theme.land === 'sea' && theme.particles === 'lanterns') updates.push(floatingLamps(scene));
+  const driving = theme.prop === 'truck';
+  const updates = [];
+  if (driving) {
+    updates.push(highway(scene, theme, renderer));
+    key.castShadow = true;
+    key.position.set(14, 22, 8);
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0005;
+    Object.assign(key.shadow.camera, { left: -25, right: 25, top: 30, bottom: -30, far: 70 });
+  } else {
+    updates.push(LANDS[theme.land]?.(scene));
+    const prop = theme.land === 'desert' ? 'caravan' : theme.prop;
+    updates.push(PROPS[prop]?.(scene));
+    if (theme.land === 'sea' && theme.particles === 'lanterns') updates.push(floatingLamps(scene));
+  }
   updates.push(weather(scene, theme.particles));
-  return { scene, update: (time, travel) => updates.forEach((u) => u?.(time, travel)) };
+  return { scene, driving, update: (time, travel) => updates.forEach((u) => u?.(time, travel)) };
 }
 
 function dispose(scene) {
@@ -62,6 +74,7 @@ function dispose(scene) {
     });
   });
   scene.background?.dispose?.();
+  scene.environment?.dispose();
 }
 
 /** The theme as a 3D world. Falls back to the flat scene where WebGL isn't available */
@@ -86,10 +99,16 @@ export default function Scene3D({ theme, isPlaying, children }) {
     }
     const lite = isLite();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.6));
-    renderer.domElement.className = 'absolute inset-0 h-full w-full';
+    renderer.domElement.className = 'scene-enter absolute inset-0 h-full w-full';
     host.appendChild(renderer.domElement);
 
-    const { scene, update } = buildScene(theme);
+    const { scene, driving, update } = buildScene(theme, renderer);
+    if (driving) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = !lite;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+    }
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
     let distance = 20;
     const resize = () => {
@@ -97,6 +116,7 @@ export default function Scene3D({ theme, isPlaying, children }) {
       if (!w || !h) return;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      if (driving) camera.fov = camera.aspect < 1 ? 66 : 48;
       camera.setViewOffset(w, h, 0, Math.min(90, h * 0.12), w, h); // keeps the foreground above the controls
       camera.updateProjectionMatrix();
       distance = 20 / Math.min(1.25, Math.max(0.55, camera.aspect)); // step back on tall screens
@@ -120,6 +140,7 @@ export default function Scene3D({ theme, isPlaying, children }) {
     let frame;
     let x = 0;
     let y = 5;
+    let intro = calm ? 0 : 1; // 1 at the start of the glide, 0 when it has arrived
     const draw = (now) => {
       frame = requestAnimationFrame(draw);
       if (lite && now - last < 30) return;
@@ -127,10 +148,18 @@ export default function Scene3D({ theme, isPlaying, children }) {
       last = now;
       time += dt;
       if (playing.current) travel += dt;
+      intro = Math.max(0, intro - dt / 2.2);
+      const far = intro * intro * intro; // fast at first, gentle at the end
       x += ((calm ? 0 : Math.sin(time * 0.17) * 2.5 + pointer.x * 7) - x) * 0.04;
       y += (5 - (calm ? 0 : pointer.y * 3) - y) * 0.04;
-      camera.position.set(x, y, distance);
-      camera.lookAt(0, 3, -2);
+      if (driving) {
+        // Just behind the truck, looking down the road
+        camera.position.set(1.4 + x * 0.25 + far * 7, y * 0.5 + 2.4 + far * 9, 13 + far * 14);
+        camera.lookAt(-0.6, 2, -8);
+      } else {
+        camera.position.set(x + far * 10, y + far * 7, distance + far * 16);
+        camera.lookAt(0, 3, -2);
+      }
       update(time, travel);
       renderer.render(scene, camera);
     };

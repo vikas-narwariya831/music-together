@@ -53,14 +53,25 @@ function hills(scene) {
 }
 
 function mountains(scene) {
-  ground(scene, '#22304a');
-  for (let i = 0; i < 16; i++) {
-    const h = 7 + noise(i, 1) * 10;
-    const r = 5 + noise(i, 2) * 5;
-    const x = -52 + i * 7 + noise(i, 3) * 4;
-    const z = -18 - (i % 3) * 9;
-    cone(r, h, mat(i % 2 ? '#3d4f73' : '#2e3d5c'), x, h / 2, z, scene, 7);
-    cone(r * 0.32, h * 0.32, mat('#f1f6ff'), x, h * 0.845, z, scene, 7);
+  ground(scene, '#8fa3c4');
+  for (let i = 0; i < 22; i++) {
+    const h = 8 + noise(i, 1) * 10;
+    const r = 7 + noise(i, 2) * 5;
+    const x = -70 + i * 6.5 + noise(i, 3) * 4;
+    const z = -38 - (i % 3) * 11;
+    cone(r, h, mat(i % 2 ? '#4a5f88' : '#394c73'), x, h / 2, z, scene, 9);
+    cone(r * 0.4, h * 0.4, mat('#f1f6ff'), x, h * 0.8 + 0.05, z, scene, 9);
+  }
+  // a frozen lake with snowy pines around it
+  const lake = mesh(new THREE.CircleGeometry(9, 48), mat('#5f86b5', { roughness: 0.08, metalness: 0.7 }), 0, 0.02, -4, scene);
+  lake.rotation.x = -Math.PI / 2;
+  lake.scale.set(1.5, 0.8, 1);
+  for (let i = 0; i < 70; i++) {
+    const x = -34 + noise(i, 4) * 68;
+    const z = 1 - noise(i, 5) * 26;
+    if (Math.abs(x) < 15 && z > -13) continue; // keep the lake clear
+    const pine = tree(scene, x, z, 0.6 + noise(i, 6) * 0.8, '#2d4f52');
+    cone(0.55, 0.9, mat('#eef4ff'), 0, 3.9, 0, pine, 7);
   }
 }
 

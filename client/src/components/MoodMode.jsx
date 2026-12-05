@@ -129,6 +129,11 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
     if (context) honk(context);
   };
 
+  const chooseTheme = (id) => {
+    setPicked(id);
+    setThemesOpen(false); // get out of the way so the new scene can be seen
+  };
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else rootRef.current.requestFullscreen?.().catch(() => {});
@@ -178,7 +183,7 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
 
       {themesOpen && (
         <div className="absolute inset-x-2 top-16 mx-auto max-h-[60%] max-w-2xl overflow-y-auto rounded-2xl border border-line bg-surface/95 p-3 shadow-2xl">
-          <button type="button" aria-pressed={picked === 'auto'} onClick={() => setPicked('auto')} className={picked === 'auto' ? 'btn btn-primary h-9' : 'btn btn-soft h-9'}>
+          <button type="button" aria-pressed={picked === 'auto'} onClick={() => chooseTheme('auto')} className={picked === 'auto' ? 'btn btn-primary h-9' : 'btn btn-soft h-9'}>
             Auto: match the song
           </button>
           <p className="mt-1 text-xs text-muted">
@@ -193,7 +198,7 @@ export default function MoodMode({ player, library, trending, analyser, onClose 
                     key={t.id}
                     type="button"
                     aria-pressed={theme.id === t.id}
-                    onClick={() => setPicked(t.id)}
+                    onClick={() => chooseTheme(t.id)}
                     style={{ background: `linear-gradient(160deg, ${t.sky.join(', ')})` }}
                     className={cx('h-14 rounded-xl px-2 text-xs font-bold text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.9)]', theme.id === t.id && 'outline-2 outline-white')}
                   >
