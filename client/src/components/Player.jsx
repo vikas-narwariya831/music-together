@@ -121,7 +121,7 @@ export default function PlayerBar({ tint, player, library, onExpand, onQueue, qu
             <p className="truncate text-sm font-semibold" title={track.title}>{track.title}</p>
             <p className="truncate text-xs text-muted">{track.artist}</p>
           </div>
-          <IconButton label={liked ? 'Remove from Liked songs' : 'Add to Liked songs'} active={liked} onClick={() => library.toggleLike(track)}>
+          <IconButton label={liked ? 'Remove from My Favourites' : 'Add to My Favourites'} active={liked} onClick={() => library.toggleLike(track)}>
             <Heart size={17} fill={liked ? 'currentColor' : 'none'} />
           </IconButton>
         </div>

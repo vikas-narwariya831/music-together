@@ -23,6 +23,51 @@ export const extractYouTubeVideoId = (url = '') => {
   return match && match[2] && match[2].length === 11 ? match[2] : null;
 };
 
+/** A YouTube video as a track. Plays through the hidden IFrame player, so only the sound is heard */
+export const youTubeTrack = (videoId, { title, artist } = {}) => ({
+  id: `yt-${videoId}`,
+  title: title || 'YouTube track',
+  artist: artist || 'YouTube',
+  src: `https://www.youtube.com/watch?v=${videoId}`,
+  videoId,
+  duration: 0, // the player reports the real length
+  cover: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+  isYouTube: true,
+  source: 'youtube'
+});
+
+/** Real title and channel name of a video. No API key needed */
+export const fetchYouTubeTrack = async (videoId) => {
+  try {
+    const { data } = await axios.get('https://www.youtube.com/oembed', {
+      params: { format: 'json', url: `https://www.youtube.com/watch?v=${videoId}` },
+      timeout: 6000
+    });
+    return youTubeTrack(videoId, { title: data.title, artist: data.author_name });
+  } catch {
+    return youTubeTrack(videoId);
+  }
+};
+
+const YOUTUBE_API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
+export const canSearchYouTube = Boolean(YOUTUBE_API_KEY);
+
+const decodeEntities = (text) => new DOMParser().parseFromString(text, 'text/html').documentElement.textContent;
+
+/** Search by name through the YouTube Data API. Searches are limited by a daily quota */
+export const searchYouTube = async (query) => {
+  const { data } = await axios.get('https://www.googleapis.com/youtube/v3/search', {
+    params: { part: 'snippet', type: 'video', videoEmbeddable: true, maxResults: 20, q: query, key: YOUTUBE_API_KEY },
+    timeout: 10000
+  });
+  return (data.items || []).map((item) =>
+    youTubeTrack(item.id.videoId, {
+      title: decodeEntities(item.snippet.title),
+      artist: decodeEntities(item.snippet.channelTitle)
+    })
+  );
+};
+
 /**
  * Map a raw Audius track into MusicTogether's unified track shape
  */
@@ -95,22 +140,7 @@ export const searchFullSongs = async (query = 'Trending Full') => {
 
   // 1. Check if user pasted a direct YouTube URL in search bar
   const ytId = extractYouTubeVideoId(trimmed);
-  if (ytId) {
-    return [
-      {
-        id: `yt-${ytId}-${Date.now()}`,
-        title: 'YouTube Track',
-        artist: 'YouTube IFrame Player',
-        src: trimmed,
-        videoId: ytId,
-        duration: 240,
-        cover: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-        isYouTube: true,
-        source: 'youtube',
-        collectionName: 'YouTube Embed'
-      }
-    ];
-  }
+  if (ytId) return [await fetchYouTubeTrack(ytId)];
 
   // 2. Trending full tracks shortcut
   if (/^trending/i.test(trimmed)) {

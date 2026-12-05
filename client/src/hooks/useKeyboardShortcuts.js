@@ -11,6 +11,7 @@ export const SHORTCUTS = [
   ['R', 'Repeat'],
   ['Q', 'Show queue'],
   ['F', 'Visual stage'],
+  ['T', 'Mood mode'],
   ['/', 'Search'],
   ['Ctrl + K', 'Command menu'],
   ['?', 'This list'],

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Heart, ListMusic, History, Plus, Play, Shuffle, Trash2, Sun, Moon, UserRound, ArrowLeft } from 'lucide-react';
+import { Heart, ListMusic, History, Plus, Play, Shuffle, Trash2, Sun, Moon, UserRound, ArrowLeft, Sparkles } from 'lucide-react';
 import TrackList from '../components/TrackList';
 import { EmptyState, IconButton } from '../components/ui';
 
-export function LibraryHome({ navigate, library, onNewPlaylist, onEditName, theme, onToggleTheme, username }) {
+export function LibraryHome({ navigate, library, onNewPlaylist, onEditName, theme, onToggleTheme, username, onMood }) {
   const rows = [
-    { id: 'liked', name: 'Liked songs', count: library.liked.length, icon: Heart },
+    { id: 'liked', name: 'My Favourites', count: library.liked.length, icon: Heart },
     { id: 'recent', name: 'Recently played', count: library.recent.length, icon: History },
     ...library.playlists.map((p) => ({ id: p.id, name: p.name, count: p.tracks.length, icon: ListMusic })),
   ];
@@ -14,9 +14,14 @@ export function LibraryHome({ navigate, library, onNewPlaylist, onEditName, them
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-extrabold tracking-tight">Library</h1>
-        <button type="button" className="btn btn-soft" onClick={() => onNewPlaylist()}>
-          <Plus size={16} /> New playlist
-        </button>
+        <div className="flex gap-2">
+          <button type="button" className="btn btn-primary" onClick={onMood}>
+            <Sparkles size={16} /> Mood mode
+          </button>
+          <button type="button" className="btn btn-soft" onClick={() => onNewPlaylist()}>
+            <Plus size={16} /> New playlist
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -58,7 +63,7 @@ export default function PlaylistView({ id, navigate, listProps }) {
   const custom = library.playlists.find((p) => p.id === id);
   const info =
     id === 'liked'
-      ? { name: 'Liked songs', tracks: library.liked, icon: Heart, hint: 'Tap the heart on any song to save it here.' }
+      ? { name: 'My Favourites', tracks: library.liked, icon: Heart, hint: 'Tap the heart on any song to save it here.' }
       : id === 'recent'
         ? { name: 'Recently played', tracks: library.recent, icon: History, hint: 'Songs you play show up here.' }
         : { name: custom?.name || 'Playlist', tracks: custom?.tracks || [], icon: ListMusic, hint: 'Use the ⋯ menu on any song to add it to this playlist.' };

@@ -17,7 +17,7 @@ export function useLibrary({ onNotice }) {
       const key = trackKey(track);
       const has = liked.some((t) => trackKey(t) === key);
       setLiked(has ? liked.filter((t) => trackKey(t) !== key) : [track, ...liked]);
-      onNotice(has ? 'Removed from Liked songs' : 'Added to Liked songs');
+      onNotice(has ? 'Removed from My Favourites' : 'Added to My Favourites');
     },
     remember(track) {
       setRecent((list) => [track, ...list.filter((t) => trackKey(t) !== trackKey(track))].slice(0, 30));

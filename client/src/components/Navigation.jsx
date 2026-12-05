@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Search, Library, Heart, ListMusic, Plus, Radio, Sun, Moon, Keyboard } from 'lucide-react';
+import { Home, Search, Library, Heart, ListMusic, Plus, Radio, Sun, Moon, Keyboard, Sparkles } from 'lucide-react';
 import { IconButton } from './ui';
 import { cx } from '../lib/utils';
 
@@ -27,7 +27,7 @@ function NavItem({ icon: Icon, label, active, onClick, count }) {
   );
 }
 
-export function Sidebar({ view, navigate, library, username, onEditName, theme, onToggleTheme, onShortcuts, onNewPlaylist }) {
+export function Sidebar({ view, navigate, library, username, onEditName, theme, onToggleTheme, onShortcuts, onNewPlaylist, onMood }) {
   return (
     <aside className="song-panel hidden w-60 shrink-0 flex-col rounded-xl bg-surface p-3 md:flex">
       <div className="flex items-center gap-2 px-3 pb-4 pt-2">
@@ -47,6 +47,7 @@ export function Sidebar({ view, navigate, library, username, onEditName, theme, 
             onClick={() => navigate({ name: item.name })}
           />
         ))}
+        <NavItem icon={Sparkles} label="Mood mode" onClick={onMood} />
       </nav>
 
       <div className="mt-5 flex items-center justify-between pl-3">
@@ -58,7 +59,7 @@ export function Sidebar({ view, navigate, library, username, onEditName, theme, 
       <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
         <NavItem
           icon={Heart}
-          label="Liked songs"
+          label="My Favourites"
           count={library.liked.length}
           active={view.name === 'playlist' && view.id === 'liked'}
           onClick={() => navigate({ name: 'playlist', id: 'liked' })}

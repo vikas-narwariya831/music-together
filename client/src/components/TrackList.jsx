@@ -128,7 +128,7 @@ function TrackList({ tracks, currentKey, isPlaying, actions, library, onNewPlayl
 
             <span className="flex items-center" onClick={(e) => e.stopPropagation()}>
               <IconButton
-                label={liked ? 'Remove from Liked songs' : 'Add to Liked songs'}
+                label={liked ? 'Remove from My Favourites' : 'Add to My Favourites'}
                 aria-pressed={liked}
                 active={liked}
                 onClick={() => library.toggleLike(track)}
@@ -137,7 +137,7 @@ function TrackList({ tracks, currentKey, isPlaying, actions, library, onNewPlayl
                 <Heart size={16} fill={liked ? 'currentColor' : 'none'} />
               </IconButton>
               <span className="hidden w-14 text-right text-[13px] tabular-nums text-muted sm:block">
-                {formatTime(track.duration)}
+                {track.duration ? formatTime(track.duration) : ''}
               </span>
               <IconButton
                 label={`More options for ${track.title}`}

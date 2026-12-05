@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Play, SkipForward, Shuffle, Radio, ListMusic, Moon, SunMoon, Heart, Link2, Keyboard, UserRound, Maximize2, SlidersHorizontal,
+  Play, SkipForward, Shuffle, Radio, ListMusic, Moon, SunMoon, Heart, Link2, Keyboard, UserRound, Maximize2, SlidersHorizontal, Sparkles,
 } from 'lucide-react';
 
 import { saveUserProfileToDB, fetchUserProfileFromDB } from './api/musicApi';
@@ -24,6 +24,7 @@ import YouTubeAudioBridge from './components/YouTubeAudioBridge';
 import { Sidebar, MobileNav } from './components/Navigation';
 import PlayerBar from './components/Player';
 import NowPlaying from './components/NowPlaying';
+import MoodMode from './components/MoodMode';
 import Visualizer from './components/Visualizer';
 import SidePanel from './components/SidePanel';
 import CommandPalette from './components/CommandPalette';
@@ -45,6 +46,7 @@ export default function App() {
     localStorage.getItem('musictogether_has_visited') ? null : { type: 'name' }
   );
   const [expanded, setExpanded] = useState(false);
+  const [mood, setMood] = useState(false);
   const [toast, setToast] = useState(null);
   const [sleep, setSleep] = useState(null); // { until, setAt } | { track: true }
   const [searchFocus, setSearchFocus] = useState(0);
@@ -128,6 +130,7 @@ export default function App() {
 
   const ui = useStable({
     navigate(next) {
+      setMood(false);
       setView(next);
       if (window.innerWidth < 1280) setPanel(null);
     },
@@ -135,17 +138,24 @@ export default function App() {
       if (typeof term === 'string') search.setQuery(term);
       setView({ name: 'search' });
       setExpanded(false);
+      setMood(false);
       setSearchFocus((n) => n + 1);
       if (window.innerWidth < 1280) setPanel(null);
     },
     togglePanel(tab) {
       setExpanded(false);
+      setMood(false);
       setPanel((open) => (open === tab ? null : tab));
       if (tab === 'room') setSeenMessages(room.messages.length);
     },
     openPanel(tab) {
       setExpanded(false);
+      setMood(false);
       setPanel(tab);
+    },
+    openMood() {
+      setExpanded(false);
+      setMood(true);
     },
     newPlaylist(firstTrack) {
       setDialog({ type: 'playlist', firstTrack });
@@ -193,17 +203,19 @@ export default function App() {
       r: () => actions.cycleRepeat(),
       l: () => ui.toggleLikeCurrent(),
       q: () => ui.togglePanel('queue'),
-      f: () => setExpanded((e) => !e),
+      f: () => !mood && setExpanded((e) => !e),
+      t: () => (mood ? setMood(false) : ui.openMood()),
       '/': () => ui.openSearch(),
       '?': () => setDialog({ type: 'shortcuts' }),
       'mod+k': () => setDialog((d) => (d?.type === 'palette' ? null : { type: 'palette' })),
       escape: () => {
         if (dialog) ui.closeDialog();
         else if (expanded) setExpanded(false);
+        else if (mood) setMood(false);
         else if (window.innerWidth < 1280) setPanel(null);
       },
     }),
-    [actions, ui, dialog, expanded]
+    [actions, ui, dialog, expanded, mood]
   );
   useKeyboardShortcuts(shortcuts);
 
@@ -213,6 +225,7 @@ export default function App() {
     { label: 'Toggle shuffle', icon: Shuffle, run: actions.toggleShuffle },
     { label: 'Like current song', icon: Heart, run: ui.toggleLikeCurrent },
     { label: 'Open visual stage', icon: Maximize2, run: () => setExpanded(Boolean(track)) },
+    { label: 'Open mood mode', icon: Sparkles, run: ui.openMood },
     { label: 'Show queue', icon: ListMusic, run: () => ui.openPanel('queue') },
     { label: 'Listen together (rooms)', icon: Radio, run: () => ui.openPanel('room') },
     { label: 'Add a YouTube or MP3 link', icon: Link2, run: () => setDialog({ type: 'link' }) },
@@ -256,6 +269,7 @@ export default function App() {
           onEditName={() => setDialog({ type: 'name' })}
           onShortcuts={() => setDialog({ type: 'shortcuts' })}
           onNewPlaylist={ui.newPlaylist}
+          onMood={ui.openMood}
         />
 
         <div className="relative min-w-0 flex-1 overflow-hidden bg-surface md:rounded-xl">
@@ -306,6 +320,7 @@ export default function App() {
                 onToggleTheme={ui.toggleTheme}
                 onEditName={() => setDialog({ type: 'name' })}
                 onNewPlaylist={ui.newPlaylist}
+                onMood={ui.openMood}
               />
             )}
             {view.name === 'playlist' && <PlaylistView key={view.id} id={view.id} navigate={ui.navigate} listProps={listProps} />}
@@ -357,6 +372,10 @@ export default function App() {
           onSleep={() => setDialog({ type: 'sleep' })}
           sleepActive={Boolean(sleep)}
         />
+      )}
+
+      {mood && (
+        <MoodMode analyser={analyser} player={player} library={library} trending={trending.tracks} onClose={() => setMood(false)} />
       )}
 
       {dialog?.type === 'name' && <NameDialog current={username} onSave={ui.saveName} onClose={ui.closeDialog} />}

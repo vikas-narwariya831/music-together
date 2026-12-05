@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from './ui';
 import { SHORTCUTS } from '../hooks/useKeyboardShortcuts';
-import { extractYouTubeVideoId } from '../api/musicApi';
+import { extractYouTubeVideoId, fetchYouTubeTrack } from '../api/musicApi';
 import { FALLBACK_COVER } from '../lib/utils';
 
 export function NameDialog({ current, onSave, onClose }) {
@@ -42,27 +42,30 @@ export function AddLinkDialog({ username, onPlay, onQueue, onClose }) {
   const [title, setTitle] = useState('');
   const [error, setError] = useState('');
 
-  const build = () => {
+  const build = async () => {
     const link = url.trim();
     if (!/^https?:\/\//i.test(link)) {
       setError('Paste a full link that starts with https://');
       return null;
     }
     const videoId = extractYouTubeVideoId(link);
+    if (videoId) {
+      const found = await fetchYouTubeTrack(videoId);
+      return { ...found, title: title.trim() || found.title };
+    }
     return {
-      id: videoId ? `yt-${videoId}` : `custom-${Date.now()}`,
-      title: title.trim() || (videoId ? 'YouTube track' : 'Custom track'),
-      artist: videoId ? 'YouTube' : username,
+      id: `custom-${Date.now()}`,
+      title: title.trim() || 'Custom track',
+      artist: username,
       src: link,
-      videoId: videoId || undefined,
-      isYouTube: Boolean(videoId),
+      isYouTube: false,
       duration: 0,
-      cover: videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : FALLBACK_COVER,
+      cover: FALLBACK_COVER,
     };
   };
 
-  const submit = (run) => {
-    const track = build();
+  const submit = async (run) => {
+    const track = await build();
     if (!track) return;
     run(track);
     onClose();

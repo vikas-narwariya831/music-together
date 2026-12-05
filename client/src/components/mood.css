@@ -1,0 +1,101 @@
+/* Mood mode scenes */
+.mood-stars {
+  position: absolute;
+  inset: 0 0 40% 0;
+  opacity: 0.7;
+  background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 80px, #fff, transparent), radial-gradient(1px 1px at 150px 20px, #fff, transparent);
+  background-size: 190px 130px;
+}
+.mood-orb { position: absolute; top: 16%; right: 12%; width: 72px; height: 72px; border-radius: 50%; }
+.mood-sun { background: #ffd83b; box-shadow: 0 0 50px 18px rgb(255 216 59 / 0.45); }
+.mood-moon { background: #e9ecff; box-shadow: 0 0 40px 10px rgb(190 200 255 / 0.3); }
+.mood-planet {
+  position: absolute;
+  left: -8%;
+  bottom: -30%;
+  width: 60vmin;
+  height: 60vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle at 65% 30%, #8f7bd8, #2c1d5c 55%, #0a0620);
+}
+
+/* Particles */
+.mood-bit { position: absolute; display: block; line-height: 1; color: #fff; font-size: 20px; animation-timing-function: linear; animation-iteration-count: infinite; }
+.mood-fall { top: -8%; animation-name: mood-fall; }
+.mood-rise { top: 104%; animation-name: mood-rise; }
+.mood-drift { animation-name: mood-drift; animation-timing-function: ease-in-out; }
+.mood-rain { width: 1.5px; height: 28px; background: linear-gradient(transparent, rgb(210 225 255 / 0.75)); }
+.mood-snow { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0.85; }
+.mood-confetti { width: 8px; height: 13px; background: hsl(var(--hue) 90% 62%); rotate: calc(var(--hue) * 1deg); }
+.mood-petals { color: #ffd0de; }
+.mood-hearts { color: #ff6f91; }
+.mood-bubbles { width: 16px; height: 16px; border: 1.5px solid rgb(255 255 255 / 0.7); border-radius: 50%; }
+.mood-embers { width: 4px; height: 4px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 8px 2px #ff6a00; }
+.mood-lanterns { font-size: 34px; }
+.mood-fireflies { width: 5px; height: 5px; border-radius: 50%; background: #f6ff9a; box-shadow: 0 0 10px 3px #d8ff5e; }
+.mood-dust { width: 3px; height: 3px; border-radius: 50%; background: rgb(255 255 255 / 0.8); }
+
+/* Sea, concert beams */
+.mood-sea { position: absolute; inset: auto 0 0 0; height: 28%; overflow: hidden; background: linear-gradient(rgb(0 20 50 / 0.45), rgb(0 8 24 / 0.9)); }
+.mood-waves {
+  position: absolute;
+  inset: 0;
+  width: calc(100% + 600px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='46'%3E%3Cpath d='M10 12q15-9 30 0t30 0M110 34q15-9 30 0t30 0' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  animation: mood-scroll 9s linear infinite;
+}
+.mood-beam {
+  position: absolute;
+  top: -5%;
+  width: 90px;
+  height: 90%;
+  transform-origin: top center;
+  background: linear-gradient(hsl(var(--hue) 100% 65% / 0.55), transparent);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  animation: mood-beam 3.5s ease-in-out infinite alternate;
+}
+
+/* Highway: layers slide by exactly one tile, so they loop without a seam */
+.mood-layer { position: absolute; left: 0; bottom: 24%; width: calc(100% + 600px); background-repeat: repeat-x; background-position: bottom left; animation: mood-scroll linear infinite; }
+.mood-far {
+  height: 170px;
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='170'%3E%3Cpath d='M0 170V120Q90 20 190 100T380 80T600 120V170Z' fill='%23123522'/%3E%3C/svg%3E");
+  animation-duration: 40s;
+}
+.mood-trees {
+  height: 130px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='130'%3E%3Cg fill='%236b4a2b'%3E%3Crect x='66' y='70' width='10' height='60'/%3E%3Crect x='356' y='86' width='8' height='44'/%3E%3C/g%3E%3Cg fill='%232f6b34'%3E%3Ccircle cx='71' cy='56' r='34'/%3E%3Ccircle cx='47' cy='74' r='22'/%3E%3Ccircle cx='95' cy='74' r='22'/%3E%3Ccircle cx='360' cy='76' r='24'/%3E%3C/g%3E%3Crect x='500' y='96' width='30' height='34' rx='12' fill='%23fff'/%3E%3C/svg%3E");
+  animation-duration: 7s;
+}
+.mood-road { position: absolute; inset: auto 0 0 0; height: 24%; overflow: hidden; background: #3a3a40; border-top: 6px solid #a8743f; }
+.mood-lane { position: absolute; top: 70%; left: 0; width: calc(100% + 600px); height: 7px; background: repeating-linear-gradient(90deg, #f4f1e8 0 60px, transparent 60px 120px); animation: mood-scroll 1.6s linear infinite; }
+
+/* Objects */
+.mood-vehicle { position: absolute; bottom: 9%; left: 50%; translate: -50% 0; width: min(620px, 94%, 100vh); filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.35)); }
+.mood-emoji { position: absolute; font-size: clamp(56px, 13vmin, 120px); line-height: 1; }
+.mood-bounce { animation: mood-bounce 0.55s ease-in-out infinite; }
+.mood-wheel { animation: mood-spin 0.7s linear infinite; }
+.mood-sway { animation: mood-sway 4s ease-in-out infinite; }
+.mood-flicker { animation: mood-flicker 0.8s ease-in-out infinite; transform-origin: bottom; }
+
+.mood-flash { position: absolute; inset: 0; pointer-events: none; background: #dfe8ff; opacity: 0; animation: mood-flash 0.9s ease-out; }
+.mood-dash { background: rgb(10 8 14 / 0.86); border-top: 1px solid rgb(255 255 255 / 0.14); backdrop-filter: blur(10px); }
+
+/* The journey stops when the music does */
+.mood-parked .mood-layer,
+.mood-parked .mood-lane,
+.mood-parked .mood-vehicle *,
+.mood-parked .mood-bounce { animation-play-state: paused; }
+
+@keyframes mood-fall { to { transform: translate(-40px, 115vh) rotate(25deg); } }
+@keyframes mood-rise { 0% { transform: none; opacity: 1; } 50% { transform: translate(24px, -55vh); } 100% { transform: translate(-12px, -112vh); opacity: 0; } }
+@keyframes mood-drift { 0%, 100% { transform: none; opacity: 0.15; } 50% { transform: translate(30px, -26px); opacity: 1; } }
+@keyframes mood-scroll { to { transform: translateX(-600px); } }
+@keyframes mood-beam { from { rotate: -22deg; } to { rotate: 22deg; } }
+@keyframes mood-bounce { 50% { transform: translateY(3px); } }
+@keyframes mood-spin { to { transform: rotate(360deg); } }
+@keyframes mood-sway { 50% { transform: translateY(8px) rotate(6deg); } }
+@keyframes mood-flicker { 50% { transform: scale(1.08, 0.94); } }
+/* One soft flash rather than a strobe */
+@keyframes mood-flash { 0% { opacity: 0; } 15% { opacity: 0.45; } 100% { opacity: 0; } }

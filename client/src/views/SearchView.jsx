@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search, X, Loader2, SearchX, History } from 'lucide-react';
 import TrackList, { TrackSkeleton } from '../components/TrackList';
 import { EmptyState, IconButton } from '../components/ui';
+import YouTubeResults from '../components/YouTubeResults';
+import { extractYouTubeVideoId } from '../api/musicApi';
 
 const BROWSE = [
   ['Hindi', '#b4443a'],
@@ -18,6 +20,10 @@ export default function SearchView({ search, listProps, focusSignal }) {
   const { query, setQuery, results, loading, searched } = search;
   const { library } = listProps;
   const inputRef = useRef(null);
+  const [source, setSource] = useState('songs'); // songs | youtube
+  const [submitted, setSubmitted] = useState('');
+  // A pasted link is already resolved by the normal search
+  const onYouTube = source === 'youtube' && !extractYouTubeVideoId(query);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -27,7 +33,7 @@ export default function SearchView({ search, listProps, focusSignal }) {
     <div className="space-y-6">
       <form
         role="search"
-        onSubmit={(e) => { e.preventDefault(); inputRef.current.blur(); }}
+        onSubmit={(e) => { e.preventDefault(); setSubmitted(query.trim()); inputRef.current.blur(); }}
         className="sticky top-0 z-10 -mx-1 rounded-b-2xl bg-surface/90 px-1 pb-2 pt-1 backdrop-blur"
       >
         <div className="relative max-w-xl">
@@ -51,9 +57,24 @@ export default function SearchView({ search, listProps, focusSignal }) {
             ) : null}
           </span>
         </div>
+        <div role="group" aria-label="Where to search" className="mt-2 flex gap-2">
+          {[['songs', 'Songs'], ['youtube', 'YouTube']].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={source === id}
+              onClick={() => { setSource(id); setSubmitted(query.trim()); }}
+              className={source === id ? 'btn btn-primary h-9' : 'btn btn-soft h-9'}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </form>
 
-      {query.trim().length < 2 ? (
+      {onYouTube ? (
+        <YouTubeResults query={query.trim()} submitted={submitted} listProps={listProps} />
+      ) : query.trim().length < 2 ? (
         <>
           {library.searches.length > 0 && (
             <section>
